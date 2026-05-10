@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-05-11
+
+### Fixed
+- X share PNG now renders chart labels (titles, axis ticks, legend) instead of
+  showing only bars. The previous WASM-based renderer silently dropped text
+  because it couldn't decode the embedded WOFF font or apply CSS class
+  selectors. Switched to `@resvg/resvg-js` (native binding) and re-pack the
+  embedded WOFF as OTF on the fly via `opentype.js` so the hand-drawn xkcd
+  font is preserved in PNG exports.
+
 ## [1.0.0] - 2026-05-10 - Initial release
 
 - **CLI** (`npx gcchart`) - one-shot SVG generation locally, interactive HTML

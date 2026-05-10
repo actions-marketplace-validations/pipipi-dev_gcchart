@@ -29,9 +29,9 @@ export function renderSketchy(series: BucketSeries, opts: RenderOptions): string
   // CSS rules let a single SVG flip palette by media query when theme=auto.
   const css = themeCSS(opts.theme);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GEOMETRY.W} ${GEOMETRY.H}" width="${GEOMETRY.W}" height="${GEOMETRY.H}" font-family="xkcd, 'Comic Sans MS', cursive">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GEOMETRY.W} ${GEOMETRY.H}" width="${GEOMETRY.W}" height="${GEOMETRY.H}" font-family="'xkcd Script', 'Comic Sans MS', cursive">
 <defs>
-<style type="text/css">@font-face { font-family: "xkcd"; src: url(${xkcdFontUrl}) format("woff"); }${css}</style>
+<style type="text/css">@font-face { font-family: "xkcd Script"; src: url(${xkcdFontUrl}) format("woff"); }${css}</style>
 <filter id="${FILTER_ID}" filterUnits="userSpaceOnUse" x="-5" y="-5" width="100%" height="100%">
 <feTurbulence type="fractalNoise" baseFrequency="0.04" result="noise"/>
 <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
