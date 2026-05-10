@@ -10,6 +10,12 @@ export interface DailyPoint {
   pr: number;
   issue: number;
   review: number;
+  /** GitHub's official per-day total (matches the profile page contribution
+   *  graph) - includes commit/PR/issue/review PLUS repository creations and
+   *  private-repo contributions the GraphQL API can't expose in detail
+   *  (returned as restrictedContributionsCount). Always >= sum of per-type
+   *  fields. */
+  total: number;
 }
 
 export interface ContribSeries {

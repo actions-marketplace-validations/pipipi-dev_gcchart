@@ -13,6 +13,9 @@ interface GqlContributionsCollection {
   pullRequestContributionsByRepository: { contributions: { nodes: GqlEventNode[] } }[];
   issueContributionsByRepository: { contributions: { nodes: GqlEventNode[] } }[];
   pullRequestReviewContributionsByRepository: { contributions: { nodes: GqlEventNode[] } }[];
+  contributionCalendar: {
+    weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
+  };
 }
 
 const QUERY_USER_CREATED = /* GraphQL */ `
@@ -45,6 +48,11 @@ const QUERY_CONTRIBUTIONS = /* GraphQL */ `
         pullRequestReviewContributionsByRepository(maxRepositories: 100) {
           contributions(first: 100) {
             nodes { occurredAt }
+          }
+        }
+        contributionCalendar {
+          weeks {
+            contributionDays { date contributionCount }
           }
         }
       }
@@ -84,7 +92,7 @@ export async function fetchContributions(
   const init = (date: string): DailyPoint => {
     let p = dailyMap.get(date);
     if (!p) {
-      p = { date, commit: 0, pr: 0, issue: 0, review: 0 };
+      p = { date, commit: 0, pr: 0, issue: 0, review: 0, total: 0 };
       dailyMap.set(date, p);
     }
     return p;
@@ -108,6 +116,7 @@ export async function fetchContributions(
     accumulateEvents(dailyMap, cc.pullRequestContributionsByRepository, "pr");
     accumulateEvents(dailyMap, cc.issueContributionsByRepository, "issue");
     accumulateEvents(dailyMap, cc.pullRequestReviewContributionsByRepository, "review");
+    accumulateCalendar(dailyMap, cc.contributionCalendar);
   }
 
   const daily = [...dailyMap.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -125,6 +134,23 @@ function accumulateCommits(
       const point = map.get(date);
       if (!point) continue;
       point.commit += node.commitCount;
+    }
+  }
+}
+
+/** GitHub's per-day "true total" - includes private/restricted contributions
+ *  the per-type queries can't expose (commitContributionsByRepository etc.
+ *  only return public detail per the GraphQL spec). Source of truth for
+ *  matching the profile-page contribution graph total. */
+function accumulateCalendar(
+  map: Map<string, DailyPoint>,
+  cal: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] },
+) {
+  for (const week of cal.weeks) {
+    for (const day of week.contributionDays) {
+      const point = map.get(day.date);
+      if (!point) continue;
+      point.total += day.contributionCount;
     }
   }
 }

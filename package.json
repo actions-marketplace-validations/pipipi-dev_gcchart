@@ -1,6 +1,6 @@
 {
   "name": "gcchart",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Render your daily GitHub contributions as a stacked bar chart with category breakdown (Commits/PRs/Issues/Reviews) and an optional cumulative total line. Usable as both a GitHub Action (pipipi-dev/gcchart) and a CLI (`npx gcchart`).",
   "license": "MIT",
   "author": "pipipi-dev",

@@ -98,6 +98,13 @@ Get a [classic PAT](https://github.com/settings/tokens) from your GitHub setting
 | `read:user` | Public contributions only |
 | `read:user` + `repo` | Public + private contributions (also enable "Include private contributions on my profile" in your settings) |
 
+> 💡 **About the two totals in the share tweet**: GitHub's GraphQL API doesn't
+> expose private-repo contribution detail (only their count), so the bars in
+> the chart reflect only what gcchart can see. The tweet shows both
+> `Visible total` (chart bar sum) and `GitHub total` (your profile-page
+> number, including private and restricted contributions). The two will
+> match if all your activity is in public repos.
+
 <details>
 <summary>Or clone the repo (useful for hacking on the rendering code)</summary>
 

@@ -16,7 +16,15 @@ const TYPE_NOUNS: Record<ContribType, string> = {
 
 export interface TweetStats {
   user: string;
-  totalContributions: number;
+  /** Sum of the per-type counts the chart actually shows (commit/PR/issue/
+   *  review for the selectedTypes). Matches the bar totals visually. */
+  visibleTotal: number;
+  /** GitHub's authoritative total from contributionCalendar.contributionDays
+   *  — matches the profile-page number. >= visibleTotal because it also
+   *  counts repository creations and private-repo contributions whose detail
+   *  the GraphQL API doesn't expose. Only meaningful when all four types are
+   *  selected (otherwise it would mix unrelated buckets); 0 otherwise. */
+  githubTotal: number;
   daysCovered: number;
   bestDay?: { date: string; total: number };
   byType: { commit: number; pr: number; issue: number; review: number };
@@ -56,11 +64,19 @@ export function summarize(
       bestDay = { date: d.date, total: dayTotal };
     }
   }
-  const totalContributions =
+  const visibleTotal =
     byType.commit + byType.pr + byType.issue + byType.review;
+  // GitHub total only makes sense when all four types are in scope. For the
+  // commits-only / no-PR variants, restricted contributions or repo creations
+  // would be unrelated noise, so we drop the second total line in that case.
+  const includesAllTypes = ALL_TYPES.every((t) => types.includes(t));
+  const githubTotal = includesAllTypes
+    ? slice.reduce((s, d) => s + (d.total ?? 0), 0)
+    : 0;
   return {
     user: series.user,
-    totalContributions,
+    visibleTotal,
+    githubTotal,
     daysCovered: slice.length,
     bestDay,
     byType,
@@ -88,7 +104,16 @@ export function buildTweetText(stats: TweetStats): string {
       }
     }
   }
-  lines.push(`Total: ${formatNum(stats.totalContributions)}`);
+  // When we have GitHub's authoritative number, label our chart sum
+  // "Visible total" and surface the profile-page number on a separate line so
+  // readers can see both at a glance. Otherwise (single-type variants) keep
+  // the historical single-line "Total".
+  if (stats.githubTotal > stats.visibleTotal) {
+    lines.push(`Visible total: ${formatNum(stats.visibleTotal)}`);
+    lines.push(`GitHub total: ${formatNum(stats.githubTotal)}`);
+  } else {
+    lines.push(`Total: ${formatNum(stats.visibleTotal)}`);
+  }
 
   if (stats.bestDay && stats.bestDay.total > 0) {
     lines.push(``);

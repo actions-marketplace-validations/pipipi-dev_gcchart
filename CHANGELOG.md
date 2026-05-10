@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-05-11
+
+### Changed
+- Tweet text now shows two totals when sharing the full chart: `Visible total`
+  (sum of the bars the chart actually renders) and `GitHub total` (the
+  authoritative number from your GitHub profile, including private/restricted
+  contributions and repository creations the GraphQL API can't expose in
+  detail). This resolves the long-standing discrepancy between the gcchart
+  number and your GitHub profile total. Single-type variants (e.g.
+  `commits-only`) keep the original single `Total` line.
+
 ## [1.0.1] - 2026-05-11
 
 ### Fixed

@@ -34,12 +34,19 @@ function buildDummy(days: number): ContribSeries {
     const wkMul = isWeekend ? 0.25 : 1.0;
     const spike = rand() < 0.04 ? 3 + rand() * 4 : 1;
     const base = ramp * wkMul * spike;
+    const commit = Math.max(0, Math.round(rand() * 12 * base));
+    const pr = Math.max(0, Math.round(rand() * 2.5 * base));
+    const issue = rand() < 0.35 ? Math.max(0, Math.round(rand() * 1.5 * base)) : 0;
+    const review = rand() < 0.5 ? Math.max(0, Math.round(rand() * 3 * base)) : 0;
     daily.push({
       date: d.toISOString().slice(0, 10),
-      commit: Math.max(0, Math.round(rand() * 12 * base)),
-      pr: Math.max(0, Math.round(rand() * 2.5 * base)),
-      issue: rand() < 0.35 ? Math.max(0, Math.round(rand() * 1.5 * base)) : 0,
-      review: rand() < 0.5 ? Math.max(0, Math.round(rand() * 3 * base)) : 0,
+      commit,
+      pr,
+      issue,
+      review,
+      // Synthetic data has no "hidden" private/restricted activity, so the
+      // GitHub-side total equals the per-type sum.
+      total: commit + pr + issue + review,
     });
   }
   return { user: SAMPLE_USER, from: daily[0].date, to: daily[daily.length - 1].date, daily };

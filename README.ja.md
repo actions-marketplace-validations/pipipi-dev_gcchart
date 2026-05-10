@@ -98,6 +98,12 @@ npx gcchart -t ghp_xxx -u your-username -o ./my-charts
 | `read:user` | public のみ |
 | `read:user` + `repo` | public + private（加えてプロフィール設定の「Include private contributions on my profile」も ON に）|
 
+> 💡 **シェア時の 2 つの Total について**: GitHub GraphQL API は private リポジトリ
+> contribution の詳細を返さない（件数のみ取得可能）ため、グラフの bars は gcchart
+> が取得できた範囲のみを反映します。Tweet には `Visible total`（グラフ bars 合計）
+> と `GitHub total`（プロフィール画面の数値、private/restricted 込み）の両方を
+> 表示します。すべてが public リポジトリでの活動なら 2 つの値は一致します。
+
 <details>
 <summary>リポジトリを clone（レンダリングコードを改造したい場合）</summary>
 
