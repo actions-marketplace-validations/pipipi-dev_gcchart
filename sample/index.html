@@ -1,0 +1,136 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>gcchart / sample</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2328; --muted:#656d76; --border:#d0d7de; --card:#f6f8fa; --accent:#2da44e; }
+  body[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --card:#161b22; --accent:#3fb950; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--fg); }
+  .container { max-width: 980px; margin: 0 auto; padding: 24px; }
+  header { position: sticky; top: 0; background: var(--bg); padding: 16px 0; border-bottom: 1px solid var(--border); z-index: 10; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .desc { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .toggle { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .toggle button { background: var(--bg); color: var(--fg); border: 0; padding: 8px 16px; cursor: pointer; font-size: 13px; }
+  .toggle button.active { background: var(--accent); color: #fff; }
+  .variant { margin-top: 32px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+  .variant h2 { margin: 0 0 12px; font-size: 15px; }
+  .variant img { display: block; width: 100%; max-width: 920px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  body[data-theme="light"] .img-dark { display: none; }
+  body[data-theme="dark"]  .img-light { display: none; }
+  body[data-theme="dark"]  .variant img { background: transparent; }
+  .snippet { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+  .snippet pre { flex: 1; margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; line-height: 1.4; white-space: pre-wrap; word-break: break-all; }
+  .snippet code { font-family: ui-monospace, SFMono-Regular, "Menlo", monospace; }
+  .copy-md { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 0 14px; cursor: pointer; font-size: 13px; }
+  .copy-md:hover { background: var(--card); }
+</style>
+</head><body data-theme="light">
+<div class="container">
+  <header>
+    <h1>gcchart / sample</h1>
+    <p class="desc">Pick a chart for your profile README or SNS sharing!</p>
+    <div class="toggle">
+      <button data-set-theme="light" class="active">☀ Light</button>
+      <button data-set-theme="dark">☾ Dark</button>
+    </div>
+  </header>
+  
+<section class="variant">
+  <h2>Default / 1 year, weekly + total</h2>
+  <img class="img-light" src="default-light.svg" alt="Default / 1 year, weekly + total (light)">
+  <img class="img-dark"  src="default-dark.svg"  alt="Default / 1 year, weekly + total (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>Clean style / 1 year, weekly + total</h2>
+  <img class="img-light" src="clean-light.svg" alt="Clean style / 1 year, weekly + total (light)">
+  <img class="img-dark"  src="clean-dark.svg"  alt="Clean style / 1 year, weekly + total (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?style=clean&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?style=clean&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?style=clean&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>90 days, daily + total</h2>
+  <img class="img-light" src="90d-daily-light.svg" alt="90 days, daily + total (light)">
+  <img class="img-dark"  src="90d-daily-dark.svg"  alt="90 days, daily + total (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=90&amp;granularity=day&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=90&amp;granularity=day&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=90&amp;granularity=day&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>2 years, weekly + total</h2>
+  <img class="img-light" src="2y-weekly-light.svg" alt="2 years, weekly + total (light)">
+  <img class="img-dark"  src="2y-weekly-dark.svg"  alt="2 years, weekly + total (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=730&amp;granularity=week&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=730&amp;granularity=week&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=730&amp;granularity=week&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>10 years, monthly</h2>
+  <img class="img-light" src="all-monthly-light.svg" alt="10 years, monthly (light)">
+  <img class="img-dark"  src="all-monthly-dark.svg"  alt="10 years, monthly (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=3650&amp;granularity=month&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=3650&amp;granularity=month&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?period=3650&amp;granularity=month&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>Bars only (no total line)</h2>
+  <img class="img-light" src="no-cumulative-light.svg" alt="Bars only (no total line) (light)">
+  <img class="img-dark"  src="no-cumulative-dark.svg"  alt="Bars only (no total line) (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?cumulative=false&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?cumulative=false&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?cumulative=false&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>Commits only</h2>
+  <img class="img-light" src="commits-only-light.svg" alt="Commits only (light)">
+  <img class="img-dark"  src="commits-only-dark.svg"  alt="Commits only (dark)">
+  <div class="snippet">
+    <pre><code data-light="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?types=commit&amp;cumulative=false&amp;theme=light)" data-dark="![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?types=commit&amp;cumulative=false&amp;theme=dark)">![contributions](https://raw.githubusercontent.com/USER/USER/output/contributions.svg?types=commit&amp;cumulative=false&amp;theme=light)</code></pre>
+    <button class="copy-md" type="button">Copy</button>
+  </div>
+</section>
+</div>
+<script>
+  const body = document.body;
+  document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.getAttribute('data-set-theme');
+      body.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-set-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('code[data-light]').forEach((c) => {
+        c.textContent = t === 'dark' ? c.getAttribute('data-dark') : c.getAttribute('data-light');
+      });
+    });
+  });
+  function flash(btn, msg) {
+    const orig = btn.textContent;
+    btn.textContent = msg;
+    setTimeout(() => (btn.textContent = orig), 1500);
+  }
+  // Markdown: copy the visible snippet text (light or dark variant).
+  document.querySelectorAll('.copy-md').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('code');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        flash(btn, 'Copied!');
+      } catch (e) {
+        flash(btn, 'Copy failed');
+      }
+    });
+  });
+</script>
+</body></html>

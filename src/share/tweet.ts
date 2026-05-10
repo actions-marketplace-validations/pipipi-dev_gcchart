@@ -1,0 +1,121 @@
+/**
+ * Build the X (Twitter) Web Intent URL with a pre-filled tweet body.
+ * X's Web Intent API only accepts text via querystring - the image must be
+ * pasted from the clipboard separately (see ../share/clipboard).
+ */
+import type { ContribSeries, ContribType } from "../types.js";
+import { ALL_TYPES } from "../types.js";
+
+// Match the chart legend labels exactly (see src/svg/common.ts TYPE_LABELS).
+const TYPE_NOUNS: Record<ContribType, string> = {
+  commit: "Commits",
+  pr: "PRs",
+  issue: "Issues",
+  review: "Reviews",
+};
+
+export interface TweetStats {
+  user: string;
+  totalContributions: number;
+  daysCovered: number;
+  bestDay?: { date: string; total: number };
+  byType: { commit: number; pr: number; issue: number; review: number };
+  /** The contribution types included in this summary. Drives whether the tweet
+   *  shows a per-type breakdown line and which "noun" labels the totals. */
+  selectedTypes: ContribType[];
+}
+
+/** Aggregate the series into the small set of numbers we want in the tweet.
+ *  Only the contribution types in `types` are counted, so the tweet stays
+ *  consistent with the chart variant the user chose to share. */
+export function summarize(
+  series: ContribSeries,
+  periodDays: number,
+  types: ContribType[],
+): TweetStats {
+  const slice = series.daily.slice(-periodDays);
+  const include = {
+    commit: types.includes("commit"),
+    pr: types.includes("pr"),
+    issue: types.includes("issue"),
+    review: types.includes("review"),
+  };
+  const byType = { commit: 0, pr: 0, issue: 0, review: 0 };
+  let bestDay: TweetStats["bestDay"];
+  for (const d of slice) {
+    if (include.commit) byType.commit += d.commit;
+    if (include.pr) byType.pr += d.pr;
+    if (include.issue) byType.issue += d.issue;
+    if (include.review) byType.review += d.review;
+    const dayTotal =
+      (include.commit ? d.commit : 0) +
+      (include.pr ? d.pr : 0) +
+      (include.issue ? d.issue : 0) +
+      (include.review ? d.review : 0);
+    if (!bestDay || dayTotal > bestDay.total) {
+      bestDay = { date: d.date, total: dayTotal };
+    }
+  }
+  const totalContributions =
+    byType.commit + byType.pr + byType.issue + byType.review;
+  return {
+    user: series.user,
+    totalContributions,
+    daysCovered: slice.length,
+    bestDay,
+    byType,
+    selectedTypes: types,
+  };
+}
+
+/** Compose the tweet body. Stays under X's 280-character limit. */
+export function buildTweetText(stats: TweetStats): string {
+  const periodLabel = formatPeriod(stats.daysCovered);
+  // When only one type is selected, fold the type into the headline so we
+  // don't repeat it across every line ("My GitHub Commits, last year.").
+  // Headline uses Title Case to stay visually consistent with the per-row
+  // labels (Commits / PRs / Issues / Reviews / Total) below.
+  const single = stats.selectedTypes.length === 1 ? stats.selectedTypes[0] : null;
+  const headlineNoun = single ? TYPE_NOUNS[single] : "Contributions";
+  const lines: string[] = [`My GitHub ${headlineNoun}, ${periodLabel}.`, ``];
+
+  // Mirror the chart's stacked-bar legend order (commits → PRs → issues →
+  // reviews) and put Total last to match the cumulative-line legend slot.
+  if (!single) {
+    for (const t of ALL_TYPES) {
+      if (stats.selectedTypes.includes(t)) {
+        lines.push(`${TYPE_NOUNS[t]}: ${formatNum(stats.byType[t])}`);
+      }
+    }
+  }
+  lines.push(`Total: ${formatNum(stats.totalContributions)}`);
+
+  if (stats.bestDay && stats.bestDay.total > 0) {
+    lines.push(``);
+    lines.push(`Best day: ${stats.bestDay.date} (${formatNum(stats.bestDay.total)})`);
+  }
+  lines.push(``);
+  lines.push(`Generate yours: npx gcchart`);
+  lines.push(`Credit: @pipipi_dev`);
+  return lines.join("\n");
+}
+
+/** Builds the X Web Intent URL with the tweet text pre-filled. */
+export function buildIntentUrl(text: string): string {
+  const url = new URL("https://x.com/intent/tweet");
+  url.searchParams.set("text", text);
+  return url.toString();
+}
+
+function formatNum(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
+/** Period label that stays in step with the chart's x-axis units:
+ *  the 90-day variant should read "last 90 days", not "last 13 weeks". */
+function formatPeriod(days: number): string {
+  if (days <= 95) return `last ${days} days`;
+  if (days <= 400) return days >= 300 ? "last year" : `last ${Math.round(days / 30)} months`;
+  const years = Math.round(days / 365);
+  return years === 1 ? "last year" : `last ${years} years`;
+}
