@@ -210,8 +210,8 @@ async function main() {
   p.log.success(`Fetched ${series.daily.length} days, ${total.toLocaleString("en-US")} contributions.`);
 
   await mkdir(outDir, { recursive: true });
-  await renderAllVariants(series, outDir, user);
-  const html = buildPreviewHtml(`gcchart / @${user}`, user);
+  const variantBuckets = await renderAllVariants(series, outDir, user);
+  const html = buildPreviewHtml(`gcchart / @${user}`, user, series, variantBuckets);
   await writeFile(path.join(outDir, "index.html"), html, "utf8");
   p.log.success(`Wrote ${VARIANTS.length * 2} SVGs + index.html to ${outDir}`);
 

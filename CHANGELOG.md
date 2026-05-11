@@ -7,15 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.2] - 2026-05-11
+## [1.1.0] - 2026-05-11
+
+### Added
+- Rich hover tooltips on the preview HTML page. A styled overlay shows the
+  per-bucket breakdown (Commits / PRs / Issues / Reviews / Total) as you move
+  the cursor across the bars - much more discoverable than the SVG `<title>`
+  fallback (which still works when the SVG file is opened directly). The
+  cursor switches to a crosshair only over the chart plotting area to signal
+  where the tooltip is active.
+- Author credit "made by @pipipi-dev" at the bottom-right of the chart,
+  alongside the existing centered "npx gcchart" install hint.
+- Per-chart action buttons (Copy as PNG / Download SVG / Share on X) in the
+  top-right of each preview chart. Share opens the X composer in a new tab
+  and copies the PNG to your clipboard - a confirmation modal explains the
+  paste step before the new tab opens, since X's Web Intent API has no media
+  attachment parameter. SVGs are inlined into the preview as data URLs so
+  these actions work even when the page is opened via `file://`.
 
 ### Changed
-- Tweet text now shows two totals when sharing the full chart: `Visible total`
-  (sum of the bars the chart actually renders) and `GitHub total` (the
-  authoritative number from your GitHub profile, including private/restricted
-  contributions and repository creations the GraphQL API can't expose in
-  detail). This resolves the long-standing discrepancy between the gcchart
-  number and your GitHub profile total. Single-type variants (e.g.
+- Share-to-X tweet body now mirrors the chart header for visual consistency:
+  `🥳USER's contributions` line, the date range underneath, and a `🥇Best day:`
+  line at the bottom. The author attribution wording changed from
+  `Credit: @pipipi_dev` to `Made by @pipipi_dev` for clarity.
+
+## [1.0.2] - 2026-05-11
+
+### Fixed
+- Share tweet's `Total` no longer underreports your contribution count when
+  you have private/restricted activity. Now shows two totals when sharing the
+  full chart: `Visible total` (sum of the bars the chart actually renders)
+  and `GitHub total` (the authoritative number from your GitHub profile,
+  including private/restricted contributions and repository creations the
+  GraphQL API can't expose in detail). Single-type variants (e.g.
   `commits-only`) keep the original single `Total` line.
 
 ## [1.0.1] - 2026-05-11

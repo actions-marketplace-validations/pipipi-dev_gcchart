@@ -5,6 +5,7 @@
  */
 import type { ContribSeries, ContribType } from "../types.js";
 import { ALL_TYPES } from "../types.js";
+import { formatDateRange } from "../svg/common.js";
 
 // Match the chart legend labels exactly (see src/svg/common.ts TYPE_LABELS).
 const TYPE_NOUNS: Record<ContribType, string> = {
@@ -16,6 +17,10 @@ const TYPE_NOUNS: Record<ContribType, string> = {
 
 export interface TweetStats {
   user: string;
+  /** First and last date in the sliced window (YYYY-MM-DD UTC). Used to
+   *  build the headline date range so the tweet matches the chart subtitle. */
+  from: string;
+  to: string;
   /** Sum of the per-type counts the chart actually shows (commit/PR/issue/
    *  review for the selectedTypes). Matches the bar totals visually. */
   visibleTotal: number;
@@ -75,6 +80,8 @@ export function summarize(
     : 0;
   return {
     user: series.user,
+    from: slice[0]?.date ?? series.from,
+    to: slice[slice.length - 1]?.date ?? series.to,
     visibleTotal,
     githubTotal,
     daysCovered: slice.length,
@@ -86,14 +93,14 @@ export function summarize(
 
 /** Compose the tweet body. Stays under X's 280-character limit. */
 export function buildTweetText(stats: TweetStats): string {
-  const periodLabel = formatPeriod(stats.daysCovered);
-  // When only one type is selected, fold the type into the headline so we
-  // don't repeat it across every line ("My GitHub Commits, last year.").
-  // Headline uses Title Case to stay visually consistent with the per-row
-  // labels (Commits / PRs / Issues / Reviews / Total) below.
+  // Mirror the chart header: emoji + "USER's contributions" + date range.
+  // Keeps the tweet visually consistent with the SVG image readers paste in.
   const single = stats.selectedTypes.length === 1 ? stats.selectedTypes[0] : null;
-  const headlineNoun = single ? TYPE_NOUNS[single] : "Contributions";
-  const lines: string[] = [`My GitHub ${headlineNoun}, ${periodLabel}.`, ``];
+  const lines: string[] = [
+    `🥳${stats.user}'s contributions`,
+    formatDateRange(stats.from, stats.to),
+    ``,
+  ];
 
   // Mirror the chart's stacked-bar legend order (commits → PRs → issues →
   // reviews) and put Total last to match the cumulative-line legend slot.
@@ -117,11 +124,11 @@ export function buildTweetText(stats: TweetStats): string {
 
   if (stats.bestDay && stats.bestDay.total > 0) {
     lines.push(``);
-    lines.push(`Best day: ${stats.bestDay.date} (${formatNum(stats.bestDay.total)})`);
+    lines.push(`🥇Best day: ${stats.bestDay.date} (${formatNum(stats.bestDay.total)})`);
   }
   lines.push(``);
   lines.push(`Generate yours: npx gcchart`);
-  lines.push(`Credit: @pipipi_dev`);
+  lines.push(`Made by @pipipi_dev`);
   return lines.join("\n");
 }
 
@@ -134,13 +141,4 @@ export function buildIntentUrl(text: string): string {
 
 function formatNum(n: number): string {
   return n.toLocaleString("en-US");
-}
-
-/** Period label that stays in step with the chart's x-axis units:
- *  the 90-day variant should read "last 90 days", not "last 13 weeks". */
-function formatPeriod(days: number): string {
-  if (days <= 95) return `last ${days} days`;
-  if (days <= 400) return days >= 300 ? "last year" : `last ${Math.round(days / 30)} months`;
-  const years = Math.round(days / 365);
-  return years === 1 ? "last year" : `last ${years} years`;
 }

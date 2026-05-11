@@ -57,9 +57,9 @@ async function main() {
   const outDir = path.resolve(process.cwd(), "sample");
   await mkdir(outDir, { recursive: true });
 
-  await renderAllVariants(series, outDir, SAMPLE_USER);
+  const variantBuckets = await renderAllVariants(series, outDir, SAMPLE_USER);
 
-  const html = buildPreviewHtml("gcchart / sample", "USER");
+  const html = buildPreviewHtml("gcchart / sample", "USER", series, variantBuckets);
   await writeFile(path.join(outDir, "index.html"), html, "utf8");
   console.log(`wrote ${path.join(outDir, "index.html")}`);
 }

@@ -1,4 +1,4 @@
-import type { BucketSeries, ContribType, RenderOptions } from "../types.js";
+import type { BucketPoint, BucketSeries, ContribType, Granularity, RenderOptions } from "../types.js";
 import { ALL_TYPES } from "../types.js";
 
 /** Fixed Muted (Tailwind 500) palette. */
@@ -146,6 +146,46 @@ export function escapeXml(s: string): string {
   );
 }
 
+/** Tooltip text for a stacked bar - shown via SVG `<title>` so the per-day
+ *  breakdown is visible on hover without any JS. Bucket date is formatted to
+ *  match the chart's x-axis label granularity (day/week start, or month). */
+export function bucketTooltip(
+  bucket: BucketPoint,
+  granularity: Granularity,
+  types: ContribType[],
+): string {
+  const dateLabel = formatBucketLabel(bucket.date, granularity);
+  const parts = types.map((t) => `${TYPE_LABELS[t]}: ${bucket[t]}`);
+  const total = types.reduce((s, t) => s + bucket[t], 0);
+  return `${dateLabel} - ${parts.join(", ")} (Total: ${total})`;
+}
+
+/** Structured tooltip payload embedded as `data-tip` on each bar group. The
+ *  preview HTML reads this via JS to render a styled tooltip; bare SVG viewers
+ *  fall back to the `<title>` text (`bucketTooltip`). Short keys keep the
+ *  payload small enough that adding it to every bar is negligible (~100 bytes
+ *  ×~100 bars). */
+export function bucketTooltipJson(
+  bucket: BucketPoint,
+  granularity: Granularity,
+  types: ContribType[],
+): string {
+  const items = types.map((t) => ({ l: TYPE_LABELS[t], c: PALETTE[t], v: bucket[t] }));
+  const total = types.reduce((s, t) => s + bucket[t], 0);
+  return JSON.stringify({ d: formatBucketLabel(bucket.date, granularity), i: items, t: total });
+}
+
+function formatBucketLabel(dateStr: string, granularity: Granularity): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  const m = MONTHS_SHORT[d.getUTCMonth()];
+  if (granularity === "month") return `${m} ${d.getUTCFullYear()}`;
+  // For week buckets, the date represents the week's start - formatting it as
+  // a single day is acceptable shorthand and matches the x-axis tick labels.
+  return `${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export interface ChartGeometry {
   W: number;
   H: number;
@@ -176,13 +216,22 @@ export function fitTitleFontSize(text: string, baseFontSize: number, maxWidth: n
   return Math.max(11, scaled);
 }
 
-/** Renders the brand mark ("npx gcchart") at the bottom-center of the SVG so
- *  anyone who sees a shared chart knows where it came from. Positioned in
- *  absolute SVG coords (below the legend), styled muted via low opacity. */
+/** Renders the brand mark ("npx gcchart") at the bottom-center and the author
+ *  credit ("made by @pipipi-dev") at the bottom-right. The center mark
+ *  promotes how to make one; the right mark gives author attribution. Both
+ *  styled muted via low opacity. Uses the GitHub handle (hyphen) since the
+ *  chart is embedded on GitHub - the X handle (underscore) is reserved for
+ *  the share-to-X tweet body. */
 export function renderBranding(): string {
-  const x = GEOMETRY.W / 2;
   const y = GEOMETRY.H - 18;
-  return `<text class="cb-fg" x="${x.toFixed(1)}" y="${y}" font-size="13" text-anchor="middle" opacity="0.5" letter-spacing="0.3">npx gcchart</text>`;
+  const center = GEOMETRY.W / 2;
+  // Right edge inset 40px so the credit sits visually inside the chart frame
+  // rather than hanging off the SVG's outer edge (right margin is 90px).
+  const rightX = GEOMETRY.W - 40;
+  return (
+    `<text class="cb-fg" x="${center.toFixed(1)}" y="${y}" font-size="13" text-anchor="middle" opacity="0.5" letter-spacing="0.3">npx gcchart</text>` +
+    `<text class="cb-fg" x="${rightX.toFixed(1)}" y="${y}" font-size="13" text-anchor="end" opacity="0.5" letter-spacing="0.3">made by @pipipi-dev</text>`
+  );
 }
 
 /** Builds the mini contribution-grid icon used in the chart header. */

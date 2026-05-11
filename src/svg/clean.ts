@@ -18,6 +18,7 @@ import {
   headerIconCells,
   renderBranding,
   TYPE_LABELS,
+  bucketTooltip,
   type ThemeColors,
 } from "./common.js";
 
@@ -70,17 +71,25 @@ function renderInner(series: BucketSeries, opts: RenderOptions): string {
   const slot = innerW / n;
   const barW = slot * 0.8;
 
+  // Bars - each day's stack is wrapped in a <g><title> so SVG viewers and
+  // <object>-embedded previews show the per-type breakdown on hover. (See
+  // sketchy.ts for the same pattern.)
   let bars = "";
   for (let i = 0; i < n; i++) {
     let yCursor = innerH;
+    let stackRects = "";
     for (const k of visibleTypes) {
       const v = buckets[i][k];
       if (!v) continue;
       const h = (v / maxBar) * innerH;
       const x = i * slot + (slot - barW) / 2;
       const y = yCursor - h;
-      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${PALETTE[k]}"/>`;
+      stackRects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${PALETTE[k]}"/>`;
       yCursor = y;
+    }
+    if (stackRects) {
+      const tip = escapeXml(bucketTooltip(buckets[i], series.granularity, visibleTypes));
+      bars += `<g><title>${tip}</title>${stackRects}</g>`;
     }
   }
 
